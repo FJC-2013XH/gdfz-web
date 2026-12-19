@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydro/vijos美化 - Stylus 样式说明</title>
+<style>
+  :root {
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --radius: 8px;
+    --font-mono: Consolas, "Cascadia Code", "Courier New", monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #c9d1d9; --muted: #8b949e; --code-bg: #0b0f14;
+    --btn-text: #0d1117; --link: #58a6ff;
+    --kw: #ff7b72; --str: #a5d6ff; --cmd: #d2a8ff; --cmt: #8b949e;
+  }
+  html[data-theme="light"] {
+    --bg: #ffffff; --panel: #f6f8fa; --border: #d0d7de;
+    --text: #1f2328; --muted: #656d76; --code-bg: #f3f5f7;
+    --btn-text: #ffffff; --link: #0969da;
+    --kw: #cf222e; --str: #0a3069; --cmd: #8250df; --cmt: #6e7781;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+    line-height: 1.7; transition: background .25s, color .25s;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header {
+    border-bottom: 1px solid var(--border); padding-bottom: 16px;
+    margin-bottom: 20px; display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 0.9rem; }
+  .theme-switch {
+    display: flex; align-items: center; gap: 8px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px; user-select: none;
+  }
+  .theme-switch button {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    font-size: 0.88rem; font-family: inherit;
+  }
+  .theme-switch button.active { background: var(--accent); color: var(--btn-text); font-weight: 600; }
+
+  h2 {
+    font-size: 1.18rem; margin: 28px 0 10px; padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  p { margin: 8px 0; }
+  code.inline {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono);
+    font-size: 0.88em; color: var(--accent);
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; margin: 12px 0;
+  }
+  pre .cmt { color: var(--cmt); }
+  pre .kw  { color: var(--kw); }
+  pre .str { color: var(--str); }
+  pre .cmd { color: var(--cmd); }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); color: var(--accent); }
+
+  .notice {
+    border-left: 4px solid var(--red); background: rgba(248, 81, 73, 0.08);
+    padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+  }
+  .ok {
+    border-left: 4px solid var(--green); background: rgba(63, 185, 80, 0.08);
+    padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+  }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--btn-text);
+    border: none; border-radius: 6px; padding: 8px 18px; font-size: 0.9rem;
+    font-weight: 600; cursor: pointer; margin-top: 8px; font-family: inherit;
+  }
+  .btn:hover { opacity: 0.85; }
+
+  .domains { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .domains span {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 12px; font-size: 0.85rem;
+    font-family: var(--font-mono); color: var(--muted);
+  }
+
+  footer {
+    margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.85rem; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Hydro/vijos美化</h1>
+      <div class="subtitle">Stylus UserStyle · 作者 Leo2011 · v5.0.1 · CC-BY-NC-SA-4.0</div>
+    </div>
+    <div class="theme-switch" role="group" aria-label="主题切换">
+      <button id="btn-dark" type="button" onclick="setTheme('dark')">🌙 黑色</button>
+      <button id="btn-light" type="button" onclick="setTheme('light')">☀️ 白色</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    <strong>⚠ 这不是普通 CSS 文件：</strong> 它依赖 <strong>Stylus 浏览器扩展</strong> 解析
+    <code class="inline">@advanced</code>、<code class="inline">/*[[...]]*/</code> 等专有语法。
+    直接在浏览器打开无法生效，需安装 Stylus 后把源码粘贴进去保存。
+  </div>
+
+  <h2>一、元数据</h2>
+  <table>
+    <thead><tr><th>字段</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>@name</td><td>Hydro/vijos美化</td></tr>
+      <tr><td>@namespace</td><td>https://hydro.ac</td></tr>
+      <tr><td>@author</td><td>Leo2011</td></tr>
+      <tr><td>@description</td><td>给开源 Vijos(vj4) 和 Hydro(vj5) 等 OJ 圆角并改了个背景</td></tr>
+      <tr><td>@version</td><td>5.0.1</td></tr>
+      <tr><td>@license</td><td>CC-BY-NC-SA-4.0</td></tr>
+      <tr><td>@preprocessor</td><td>uso</td></tr>
+    </tbody>
+  </table>
+
+  <h2>二、可配置项（Stylus 面板中显示）</h2>
+  <table>
+    <thead><tr><th>配置项</th><th>类型</th><th>选项 / 默认值</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>背景图片 <code class="inline">backpic</code></td>
+        <td>下拉</td>
+        <td>macOS Monterey（默认）、晶钻、云端之上、一个动漫壁纸、随机背景、随机背景（高斯模糊）、纯色背景、Vijos、自定义</td>
+      </tr>
+      <tr>
+        <td>背景图片（自定义）<code class="inline">backpic-custom</code></td>
+        <td>文本</td>
+        <td>默认 <code class="inline">https://example.com/image.png</code></td>
+      </tr>
+      <tr>
+        <td>纯色背景颜色 <code class="inline">bg-color</code></td>
+        <td>颜色</td>
+        <td>默认 <code class="inline">#F7F7F7</code></td>
+      </tr>
+      <tr>
+        <td>固定背景不随页面滚动 <code class="inline">bgping</code></td>
+        <td>下拉</td>
+        <td>开启（默认，输出 <code class="inline">background-attachment: fixed;</code>）/ 关闭</td>
+      </tr>
+      <tr>
+        <td>透明度 <code class="inline">per</code></td>
+        <td>文本</td>
+        <td>默认 <code class="inline">0.95</code>，推荐 0.9~1</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>三、生效域名</h2>
+  <div class="domains">
+    <span>hydro.ac</span>
+    <span>yundouxueyuan.com</span>
+    <span>oiclass.com</span>
+    <span>vijos.org</span>
+    <span>wonderland.run</span>
+    <span>wonderpython.run</span>
+    <span>gxyzoj.com</span>
+    <span>www.goj.wiki</span>
+    <span>junior.goj.wiki</span>
+  </div>
+  <p>仅在上述 9 个域名下由 <code class="inline">@-moz-document domain(...)</code> 限定生效。</p>
+
+  <h2>四、主要 CSS 效果</h2>
+  <ul>
+    <li><strong>.main</strong>：设置背景图（硬编码 URL）、纯色背景、<code class="inline">background-size: cover</code>、可选 <code class="inline">background-attachment: fixed</code>。</li>
+    <li><strong>圆角化</strong>：<code class="inline">.section</code>、<code class="inline">.button</code>、<code class="inline">.dropdown .menu</code>、输入框、标签、代码块工具栏、表格头、引用块等统一 10px（部分 7px）圆角。</li>
+    <li><strong>字体</strong>：body 设为系统字体栈（San Francisco / Noto Sans CJK / PingFang SC / Microsoft YaHei 等）。</li>
+    <li><strong>用户徽章</strong>：<code class="inline">.user-profile-badge</code> 圆角 7px + 阴影。</li>
+    <li><strong>顶部导航栏</strong>：<code class="inline">.header-layout.tiny</code> 高度 60px、半透明白底 <code class="inline">#ffffff4a</code> + 高斯模糊 <code class="inline">backdrop-filter: blur(10px)</code>、加粗字重。</li>
+    <li><strong>透明度</strong>：<code class="inline">.columns</code> 与 <code class="inline">.slideout-menu</code> 的 <code class="inline">opacity</code> 用 <code class="inline">/*[[per]]*/</code> 变量控制。</li>
+  </ul>
+
+  <h2>五、原始源码</h2>
+  <pre id="src"><span class="cmt">/* ==UserStyle==
+@name			Hydro/vijos美化
+@namespace		https://hydro.ac
+@author			Leo2011
+@description 	给开源Vijos(vj4)和Hydro(vj5)等OJ圆角并改了个背景
+@version        5.0.1
+@license      	CC-BY-NC-SA-4.0
+@preprocessor 	uso</span>
+<span class="cmd">@advanced dropdown backpic "背景图片" {</span>
+    bg0 "macOS Monterey（默认）*" &lt;&lt;&lt;EOT https://pic.imgdb.cn/item/62df71a5f54cd3f9376f351d.jpg EOT;
+	bg1 "晶钻" &lt;&lt;&lt;EOT http://www.pptbz.com/d/file/p/201708/a1d07b6201af8f574b6539cb724bbc16.png EOT;
+    bg2 "云端之上" &lt;&lt;&lt;EOT https://i.loli.net/2020/02/21/9uHQ2rLmTvkFtMj.png EOT;
+    bg3 "一个动漫壁纸" &lt;&lt;&lt;EOT https://c-ssl.duitang.com/uploads/item/201503/14/20150314184557_aPEfj.jpeg EOT;
+    bg4 "随机背景" &lt;&lt;&lt;EOT https://picsum.photos/1920/1080 EOT;
+    bg5 "随机背景（高斯模糊）" &lt;&lt;&lt;EOT https://picsum.photos/1920/1080?blur=10 EOT;
+    bg6 "我想使用纯色背景" &lt;&lt;&lt;EOT  EOT;
+	bg7 "Vijos" &lt;&lt;&lt;EOT https://i.loli.net/2019/08/01/5d42d1bb1b30749952.png EOT;
+	bg8 "自定义（请使用图床）" &lt;&lt;&lt;EOT /*[[backpic-custom]]*\/ EOT;
+}
+<span class="cmd">@advanced text backpic-custom "背景图片 (请先选择自定义模式)" "https://example.com/image.png"</span>
+<span class="cmd">@advanced color bg-color "纯色背景颜色（先选择纯色背景）" #F7F7F7</span>
+<span class="cmd">@advanced dropdown bgping "固定背景不随页面滚动" {</span>
+    bgping1 "开启*" &lt;&lt;&lt;EOT background-attachment: fixed; EOT;
+    bgping2 "关闭" &lt;&lt;&lt;EOT /* background-attachment: fixed; *\/ EOT;
+}
+<span class="cmd">@advanced text per "透明度（0为完全透明，1为不透明，默认为0.95，推荐为0.9~1之间）" "0.95"</span>
+<span class="cmt">==/UserStyle== */</span>
+<span class="cmt">/* This is a stylus style!*/</span>
+<span class="kw">@-moz-document</span> <span class="str">domain("hydro.ac"),
+domain("yundouxueyuan.com"),
+domain("oiclass.com"),
+domain("vijos.org"),
+domain("wonderland.run"),
+domain("wonderpython.run"), domain("gxyzoj.com"), domain("www.goj.wiki"), domain("junior.goj.wiki")</span> {
+	.main {
+		background-image: url(https://bee-reg-ab.imagency.cn/mr/202612/03/6b1142dcbf46b.png) !important;
+		background-color: /*[[bg-color]]*/
+		!important;
+		background-size: cover !important;
+		/*[[bgping]]*/
+	}
+	.section { border-radius: 10px; }
+	.button, .dropdown .menu { border-radius: 10px; }
+	body { font-family: -apple-system, BlinkMacSystemFont, "San Francisco Display", "San Francisco", "Helvetica Neue", "Noto Sans", "Noto Sans CJK SC", "Noto Sans CJK", "Source Han Sans", "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif; }
+	.user-profile-badge { border-radius: 7px; box-shadow: 0px 1px 3px #656565; }
+	data-tooltip, .data-tooltip, span.time.relative.tooltip { border-radius: 10px; }
+	input.textbox, textarea.textbox { border-radius: 10px; }
+	.search &gt; input { border-radius: 10px 0px 0px 0px; }
+	.search &gt; button { border-radius: 0px 10px 0px 0px; }
+	.bp4-tag.bp4-minimal:not([class *= bp4-intent-]) { border-radius: 10px; }
+	.problem__tag-link, .select-container.compact .select, .select.compact { border-radius: 10px; }
+	pre[class *= language-], .autocomplete-wrapper { border-radius: 10px; }
+	.section__table-header { border-radius: 10px 10px 0 0; }
+	div.code-toolbar &gt; .toolbar &gt; .toolbar-item &gt; a,
+	div.code-toolbar &gt; .toolbar &gt; .toolbar-item &gt; button,
+	div.code-toolbar &gt; .toolbar &gt; .toolbar-item &gt; span { border-radius: 0 0 0 10px; }
+	.contest-sidebar__bg { border-radius: 7px 7px 0 0; }
+	blockquote { border-radius: 7px; box-shadow: 2px 3px 3px #aaa; }
+	#status &gt; .section__header { padding: 0.78125rem .9375rem; }
+	#app &gt; .main-container &gt; .header-layout.tiny[data-v-7958fe72] {
+		height: 60px; z-index: 999; margin-left: -10%; padding-left: 10%;
+		background-color: #ffffff4a !important;
+		-webkit-backdrop-filter: blur(10px) !important;
+		backdrop-filter: blur(10px) !important;
+		font-weight: bolder;
+	}
+	.columns { opacity: /*[[per]]*/; }
+	.slideout-menu { opacity: /*[[per]]*/; }
+}</pre>
+  <button class="btn" onclick="copySrc()">复制源码</button>
+
+  <div class="ok">
+    <strong>✔ 使用步骤：</strong> 安装 Stylus 扩展 → 新建样式 → 粘贴上述源码 → 保存 → 打开任一支持的 OJ 域名 → 在 Stylus 面板调整背景/透明度等选项。
+  </div>
+
+  <footer>
+    Hydro/vijos美化 v5.0.1 · Leo2011 · HTML 展示版
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'stylus-oj-theme';
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(THEME_KEY, t);
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', t === 'light');
+}
+(function init() {
+  const s = localStorage.getItem(THEME_KEY);
+  if (s === 'dark' || s === 'light') setTheme(s);
+  else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+
+function copySrc() {
+  const text = document.getElementById('src').innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('源码已复制')).catch(() => fallback(text));
+  } else fallback(text);
+}
+function fallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('源码已复制'); } catch (e) { alert('复制失败，请手动复制'); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
