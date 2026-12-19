@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pbcoding 的 4 个 UserScript 合集</title>
+<style>
+  :root {
+    --accent:#58a6ff; --green:#3fb950; --red:#f85149;
+    --radius:8px; --font-mono:Consolas,"Cascadia Code","Courier New",monospace;
+  }
+  html[data-theme="dark"] {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --text:#c9d1d9; --muted:#8b949e; --code-bg:#0b0f14;
+    --btn-text:#0d1117; --link:#58a6ff;
+    --kw:#ff7b72; --str:#a5d6ff; --cmd:#d2a8ff; --cmt:#8b949e;
+  }
+  html[data-theme="light"] {
+    --bg:#ffffff; --panel:#f6f8fa; --border:#d0d7de;
+    --text:#1f2328; --muted:#656d76; --code-bg:#f3f5f7;
+    --btn-text:#ffffff; --link:#0969da;
+    --kw:#cf222e; --str:#0a3069; --cmd:#8250df; --cmt:#6e7781;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:24px;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;
+    line-height:1.7;transition:background .25s,color .25s;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{
+    border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  h1{margin:0 0 6px;font-size:1.6rem;color:var(--accent)}
+  .subtitle{color:var(--muted);font-size:.9rem}
+  .theme-switch{
+    display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid var(--border);border-radius:999px;padding:4px;user-select:none;
+  }
+  .theme-switch button{
+    border:none;background:transparent;color:var(--muted);padding:6px 14px;
+    border-radius:999px;cursor:pointer;font-size:.88rem;font-family:inherit;
+  }
+  .theme-switch button.active{background:var(--accent);color:var(--btn-text);font-weight:600}
+
+  h2{
+    font-size:1.2rem;margin:30px 0 10px;padding-left:10px;
+    border-left:4px solid var(--accent);
+  }
+  p{margin:8px 0}
+  code.inline{
+    background:var(--code-bg);border:1px solid var(--border);border-radius:4px;
+    padding:1px 6px;font-family:var(--font-mono);font-size:.88em;color:var(--accent);
+  }
+  pre{
+    background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);
+    font-size:.84rem;line-height:1.55;margin:12px 0;
+  }
+  pre .cmt{color:var(--cmt)}
+  pre .kw{color:var(--kw)}
+  pre .str{color:var(--str)}
+  pre .cmd{color:var(--cmd)}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel);color:var(--accent)}
+
+  .notice{
+    border-left:4px solid var(--red);background:rgba(248,81,73,.08);
+    padding:12px 16px;border-radius:6px;margin:16px 0;
+  }
+  .ok{
+    border-left:4px solid var(--green);background:rgba(63,185,80,.08);
+    padding:12px 16px;border-radius:6px;margin:16px 0;
+  }
+  .btn{
+    display:inline-block;background:var(--accent);color:var(--btn-text);
+    border:none;border-radius:6px;padding:8px 18px;font-size:.9rem;
+    font-weight:600;cursor:pointer;margin-top:8px;font-family:inherit;
+  }
+  .btn:hover{opacity:.85}
+
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .tags span{
+    background:var(--panel);border:1px solid var(--border);border-radius:999px;
+    padding:3px 12px;font-size:.85rem;font-family:var(--font-mono);color:var(--muted);
+  }
+
+  details{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:var(--radius);padding:10px 14px;margin:12px 0;
+  }
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+
+  footer{
+    margin-top:40px;padding-top:16px;border-top:1px solid var(--border);
+    color:var(--muted);font-size:.85rem;text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>pbcoding 的 4 个 UserScript</h1>
+      <div class="subtitle">Tampermonkey / Violentmonkey 用户脚本合集 · HTML 展示版</div>
+    </div>
+    <div class="theme-switch" role="group" aria-label="主题切换">
+      <button id="btn-dark" type="button" onclick="setTheme('dark')">🌙 黑色</button>
+      <button id="btn-light" type="button" onclick="setTheme('light')">☀️ 白色</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    <strong>⚠ 这不是网页：</strong> 这 4 份都是<strong>油猴脚本</strong>，仅能在浏览器安装 Tampermonkey / Violentmonkey 扩展后，
+    访问对应域名时自动注入生效。直接打开本 HTML 不会执行任何脚本逻辑。
+  </div>
+
+  <!-- ========== 脚本 1 ========== -->
+  <h2>脚本 1：GOJ 自动替换为 677</h2>
+  <table>
+    <thead><tr><th>字段</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>@name</td><td>GOJ 自动替换为 677</td></tr>
+      <tr><td>@version</td><td>1.0</td></tr>
+      <tr><td>@author</td><td>pbcoding</td></tr>
+      <tr><td>@description</td><td>GOJ 自动替换为 677</td></tr>
+      <tr><td>@match</td><td>*.goj.wiki / *.oiclass.com / *.hydro.ac / *.cplusoj.com</td></tr>
+      <tr><td>@grant</td><td>none</td></tr>
+      <tr><td>@run-at</td><td>document-end</td></tr>
+    </tbody>
+  </table>
+  <p><strong>作用：</strong>把页面上用户名等级为 <code class="inline">uname--lv0~10</code> 且文本为 <code class="inline">WT1774</code> 的元素替换成 <code class="inline">677</code> 并改成 <code class="inline">uname--su</code>；所有 <code class="inline">.user-profile-avatar</code> 换成指定头像；在 <code class="inline">/ranking</code> 页面给含 677 的用户链接追加 "SU" 徽章。</p>
+  <details open>
+    <summary>展开：脚本 1 完整源码</summary>
+    <pre id="src1"><span class="cmt">// ==UserScript==
+// @name         GOJ 自动替换为 677
+// @version      1.0
+// @description  GOJ 自动替换为 677
+// @author       pbcoding
+// @match        http://*.goj.wiki/*
+// @match        https://*.oiclass.com/*
+// @match        https://*.hydro.ac/*
+// @match        https://*.cplusoj.com/*
+// @grant        none
+// @run-at       document-end
+// @noframes
+// ==/UserScript==</span>
+
+<span class="kw">const</span> target=<span class="str">'WT1774'</span>; <span class="cmt">// 目标用户</span>
+<span class="kw">const</span> all=<span class="kw">false</span>; <span class="cmt">// 将所有用户替换</span>
+
+(<span class="kw">function</span>() {
+    <span class="str">'use strict'</span>;
+    <span class="kw">for</span>(<span class="kw">let</span> i=0;i&lt;=10;i++){
+        document.querySelectorAll(<span class="str">'.uname--lv'</span>+i.toString()).forEach((e)=&gt;{
+            <span class="kw">if</span>(all || e.textContent.trim()==target){
+                e.className = <span class="str">'uname--su'</span>;e.textContent = <span class="str">'677'</span>;
+            }
+        });
+    }
+    document.querySelectorAll(<span class="str">'.user-profile-avatar'</span>).forEach((e)=&gt;{
+        e.src = <span class="str">'//weavatar.com/avatar/0a0ee4b9cbc967f95a1cae2c1d80f979?d=mm&amp;s=64'</span>;
+    });
+    <span class="kw">if</span>(window.location.pathname.startsWith(<span class="str">'/ranking'</span>)){
+        document.querySelectorAll(<span class="str">'.col--user'</span>).forEach((e)=&gt;{
+            <span class="kw">if</span>(e.innerHTML.includes(<span class="str">'677'</span>)){
+                <span class="kw">const</span> g=e.querySelector(<span class="str">'.user-profile-link'</span>);
+                <span class="kw">let</span> n=document.createElement(<span class="str">'span'</span>);
+                n.className = <span class="str">'user-profile-badge v-center badge--su'</span>;
+                n.dataset.tooltip = <span class="str">'超级管理员'</span>;
+                n.textContent = <span class="str">'SU'</span>;
+                g.appendChild(n);
+            }
+        });
+    }
+})();</pre>
+    <button class="btn" onclick="copySrc('src1')">复制脚本 1</button>
+  </details>
+
+  <!-- ========== 脚本 2 ========== -->
+  <h2>脚本 2：Hydro 自动展开所有未完成训练章节</h2>
+  <table>
+    <thead><tr><th>字段</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>@name</td><td>Hydro 自动展开所有未完成训练章节</td></tr>
+      <tr><td>@version</td><td>2.1</td></tr>
+      <tr><td>@author</td><td>pbcoding</td></tr>
+      <tr><td>@match</td><td><code class="inline">*://*.goj.wiki/training/*</code>、<code class="inline">*://*.goj.wiki/d/*/training/*</code></td></tr>
+      <tr><td>@noframes</td><td>是</td></tr>
+      <tr><td>@run-at</td><td>document-end</td></tr>
+    </tbody>
+  </table>
+  <p><strong>作用：</strong>自动展开未完成训练章节；给侧边栏注入"展开所有章节""展开所有未完成章节"两个按钮；并把原生"折叠"链接改为关闭全部。</p>
+  <details open>
+    <summary>展开：脚本 2 完整源码</summary>
+    <pre id="src2"><span class="cmt">// ==UserScript==
+// @name         Hydro 自动展开所有未完成训练章节
+// @version      2.1
+// @description  Hydro 自动展开所有未完成训练章节，并添加一键展开按钮
+// @author       pbcoding
+// @match        *://*.goj.wiki/training/*
+// @match        *://*.goj.wiki/d/*/training/*
+// @noframes
+// @run-at       document-end
+// ==/UserScript==</span>
+
+(<span class="kw">function</span>() {
+    <span class="str">'use strict'</span>;
+
+    <span class="kw">function</span> expandUnfinished() {
+        <span class="kw">const</span> details = document.querySelectorAll(<span class="str">'.training__section__detail'</span>);
+        details.forEach(<span class="kw">function</span>(detail) {
+            <span class="kw">const</span> section = detail.closest(<span class="str">'.training__section'</span>);
+            <span class="kw">if</span> (section) {
+                <span class="kw">const</span> header = section.querySelector(<span class="str">'.section__header'</span>);
+                <span class="kw">if</span> (header &amp;&amp; header.innerText.includes(<span class="str">'已完成'</span>)) {
+                    <span class="kw">return</span>; <span class="cmt">// 已完成，跳过</span>
+                }
+            }
+            detail.style.display = <span class="str">'block'</span>;
+        });
+    }
+
+    <span class="kw">function</span> expandAll() {
+        <span class="kw">const</span> details = document.querySelectorAll(<span class="str">'.training__section__detail'</span>);
+        details.forEach(<span class="kw">function</span>(detail) {
+            detail.style.display = <span class="str">'block'</span>;
+        });
+    }
+    <span class="kw">function</span> closeAll() {
+        <span class="kw">const</span> details = document.querySelectorAll(<span class="str">'.training__section__detail'</span>);
+        details.forEach(<span class="kw">function</span>(detail) {
+            detail.style.display = <span class="str">'none'</span>;
+        });
+    }
+
+    expandUnfinished();
+
+    <span class="kw">const</span> targetLink = document.querySelector(<span class="str">'a[name="training__sidebar__collapse"]'</span>);
+    targetLink.addEventListener(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+        e.preventDefault();
+        closeAll();
+    });
+
+    <span class="kw">if</span> (targetLink) {
+        <span class="kw">const</span> targetLi = targetLink.parentElement; <span class="cmt">// 找到它所在的 &lt;li&gt;</span>
+        <span class="kw">const</span> targetOl = targetLi.parentElement;   <span class="cmt">// 找到它所在的 &lt;ol&gt;</span>
+
+        <span class="kw">if</span> (!targetOl.querySelector(<span class="str">'.menu__item--custom'</span>)) {
+            <span class="kw">const</span> newLi = document.createElement(<span class="str">'li'</span>);
+            newLi.className = <span class="str">'menu__item menu__item--custom'</span>;
+            
+            <span class="kw">const</span> newLink = document.createElement(<span class="str">'a'</span>);
+            newLink.className = <span class="str">'menu__link'</span>;
+            newLink.href = <span class="str">'javascript:;'</span>;
+            newLink.innerHTML = <span class="str">'&lt;span class="icon icon-expand_more"&gt;&lt;/span&gt; 展开所有章节'</span>;
+            
+            newLi.appendChild(newLink);
+
+            targetOl.insertBefore(newLi, targetLi);
+
+            <span class="cmt">// 绑定点击事件</span>
+            newLink.addEventListener(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+                e.preventDefault();
+                expandAll();
+            });
+
+            <span class="kw">const</span> newLi2 = document.createElement(<span class="str">'li'</span>);
+            newLi2.className = <span class="str">'menu__item menu__item--custom'</span>;
+            
+            <span class="kw">const</span> newLink2 = document.createElement(<span class="str">'a'</span>);
+            newLink2.className = <span class="str">'menu__link'</span>;
+            newLink2.href = <span class="str">'javascript:;'</span>;
+            newLink2.innerHTML = <span class="str">'&lt;span class="icon icon-expand_more"&gt;&lt;/span&gt; 展开所有未完成章节'</span>;
+            
+            newLi2.appendChild(newLink2);
+
+            targetOl.insertBefore(newLi2, targetLi);
+
+            <span class="cmt">// 绑定点击事件</span>
+            newLink2.addEventListener(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+                e.preventDefault();
+                expandUnfinished();
+            });
+        }
+    } <span class="kw">else</span> {
+        console.warn(<span class="str">'未找到 training__sidebar__collapse 元素'</span>);
+    }
+})();</pre>
+    <button class="btn" onclick="copySrc('src2')">复制脚本 2</button>
+  </details>
+
+  <!-- ========== 脚本 3 ========== -->
+  <h2>脚本 3：蓝奏云自动下载</h2>
+  <table>
+    <thead><tr><th>字段</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>@name</td><td>蓝奏云自动下载</td></tr>
+      <tr><td>@version</td><td>2.4</td></tr>
+      <tr><td>@author</td><td>pbcoding</td></tr>
+      <tr><td>@description</td><td>蓝奏云下载链接点开后一秒内自动下载，并添加跳转按钮以便自动输入密码</td></tr>
+      <tr><td>@match</td><td>lanzn.com / lanzouv.com / lanzouu.com / lanwp.com 的 <code class="inline">/i*</code>；<code class="inline">pc.woozooo.com/mydisk.php</code>；<code class="inline">pc.woozooo.com/u</code></td></tr>
+      <tr><td>@run-at</td><td>document-idle</td></tr>
+    </tbody>
+  </table>
+  <p><strong>作用：</strong>在分享页自动填密码并直接跳下载链接；在网盘管理页给 <code class="inline">#f_sha</code> 注入"打开"按钮，监听 <code class="inline">#f_sha1</code> 文本变化，拼出带 <code class="inline">?pwd=</code> 的链接。</p>
+  <details open>
+    <summary>展开：脚本 3 完整源码</summary>
+    <pre id="src3"><span class="cmt">// ==UserScript==
+// @name        蓝奏云自动下载
+// @version     2.4
+// @description 蓝奏云下载链接点开后一秒内自动下载，并添加跳转按钮以便自动输入密码。
+// @author      pbcoding
+// @match       https://*.lanzn.com/i*
+// @match       https://*.lanzouv.com/i*
+// @match       https://*.lanzouu.com/i*
+// @match       https://*.lanwp.com/i*
+// @match       https://pc.woozooo.com/mydisk.php
+// @match       https://pc.woozooo.com/u
+// @noframes
+// @run-at      document-idle
+// ==/UserScript==</span>
+
+(<span class="kw">async function</span>() {
+    <span class="str">'use strict'</span>;
+    <span class="kw">const</span> sleep = (ms) =&gt; <span class="kw">new</span> Promise(resolve =&gt; setTimeout(resolve, ms));
+    <span class="kw">if</span>(window.location.hostname==<span class="str">"pc.woozooo.com"</span>){
+        <span class="kw">const</span> fra=document.querySelector(<span class="str">'#mainframe'</span>);
+        <span class="kw">async function</span> get(){
+            <span class="kw">let</span> b=<span class="kw">null</span>;
+            <span class="kw">while</span>(b===<span class="kw">null</span> || b.URL===<span class="str">'about:blank'</span>){
+                b = fra.contentDocument;
+                <span class="kw">await</span> sleep(100);
+            }
+            <span class="kw">return</span> b;
+        }
+        <span class="kw">const</span> frame=<span class="kw">await</span> get();
+
+        <span class="kw">const</span> sha=frame.querySelector(<span class="str">'#f_sha'</span>);
+        <span class="kw">const</span> sha1=frame.querySelector(<span class="str">'#f_sha1'</span>);
+        <span class="kw">const</span> a=frame.createElement(<span class="str">'a'</span>);
+        a.id = <span class="str">'link-btn'</span>;
+        a.textContent = <span class="str">'打开'</span>;
+        a.href = <span class="str">'/'</span>;
+        a.target = <span class="str">'_blank'</span>;
+        a.className = <span class="str">'f_sela'</span>;
+        sha.insertBefore(a, sha1.nextSibling);
+        <span class="kw">const</span> ob=<span class="kw">new</span> MutationObserver((mutations)=&gt;{
+            <span class="kw">for</span>(<span class="kw">const</span> m <span class="kw">of</span> mutations){
+                <span class="kw">if</span>(m.type==<span class="str">'childList'</span>){
+                    <span class="kw">const</span> url=sha1.textContent;
+                    <span class="kw">if</span>(url!=<span class="str">'获取中...'</span>){
+                        <span class="kw">const</span> idx=url.indexOf(<span class="str">'密码:'</span>);
+                        <span class="kw">if</span>(idx==-1){
+                            a.href = url;
+                        }
+                        <span class="kw">else</span>{
+                            <span class="kw">const</span> pre=url.substring(0, idx);
+                            <span class="kw">const</span> bak=url.substring(idx+3);
+                            a.href = pre+<span class="str">'?pwd='</span>+bak;
+                        }
+                    }
+                }
+            }
+        });
+        ob.observe(sha1, {childList:<span class="kw">true</span>});
+    }
+    <span class="kw">else</span>{
+        console.log(window.location.search);
+        <span class="kw">if</span>(window.location.search.startsWith(<span class="str">'?pwd='</span>)){ <span class="cmt">// pwd</span>
+            <span class="kw">const</span> pwd=window.location.search.substring(5);
+            <span class="kw">const</span> input=document.querySelector(<span class="str">'#pwd'</span>);
+            input.value=pwd;
+            down_p();
+            <span class="kw">await</span> sleep(500);
+            <span class="kw">const</span> buttondiv=document.querySelector(<span class="str">'#downajax'</span>);
+            <span class="kw">const</span> button=buttondiv.querySelector(<span class="str">'a'</span>);
+            window.location.replace(button.href);
+        }
+        <span class="kw">else</span>{ <span class="cmt">// no pwd</span>
+            <span class="kw">const</span> f=document.querySelector(<span class="str">'iframe'</span>);
+            <span class="kw">async function</span> get(){
+                <span class="kw">let</span> button=<span class="kw">null</span>;
+                <span class="kw">while</span>(button===<span class="kw">null</span>){
+                    button = f.contentDocument.querySelector(<span class="str">".txt"</span>);
+                    <span class="kw">await</span> sleep(100);
+                }
+                <span class="kw">return</span> button.href;
+            }
+            <span class="kw">const</span> s=<span class="kw">await</span> get();
+            <span class="kw">await</span> sleep(1000);
+            console.log(s);
+            window.location.replace(s);
+        }
+    }
+})();</pre>
+    <button class="btn" onclick="copySrc('src3')">复制脚本 3</button>
+  </details>
+
+  <!-- ========== 脚本 4 ========== -->
+  <h2>脚本 4：洛谷背景补丁</h2>
+  <table>
+    <thead><tr><th>字段</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>@name</td><td>洛谷背景补丁</td></tr>
+      <tr><td>@version</td><td>1.0</td></tr>
+      <tr><td>@author</td><td>pbcoding</td></tr>
+      <tr><td>@description</td><td>Luogu Background Fixed</td></tr>
+      <tr><td>@match</td><td>https://www.luogu.com.cn/*</td></tr>
+      <tr><td>@run-at</td><td>document-idle</td></tr>
+    </tbody>
+  </table>
+  <p><strong>作用：</strong>在 <code class="inline">/article/</code> 路径下，清空 <code class="inline">div[data-v-e9b0168c-s]</code> 的行内背景色，让自定义背景能透出来。</p>
+  <details open>
+    <summary>展开：脚本 4 完整源码</summary>
+    <pre id="src4"><span class="cmt">// ==UserScript==
+// @name         洛谷背景补丁
+// @version      1.0
+// @description  Luogu Background Fixed
+// @author       pbcoding
+// @match        https://www.luogu.com.cn/*
+// @noframes
+// @run-at       document-idle
+// ==/UserScript==</span>
+
+(<span class="kw">function</span>() {
+    <span class="str">'use strict'</span>;
+    <span class="kw">function</span> articleBackground(){
+        document.querySelectorAll(<span class="str">'div[data-v-e9b0168c-s]'</span>).forEach(<span class="kw">function</span>(d){
+            d.style.backgroundColor = <span class="str">''</span>;
+        });
+    }
+    <span class="kw">const</span> path=window.location.pathname;
+    <span class="kw">if</span>(path.startsWith(<span class="str">'/article/'</span>)){
+        articleBackground();
+    }
+})();</pre>
+    <button class="btn" onclick="copySrc('src4')">复制脚本 4</button>
+  </details>
+
+  <div class="ok">
+    <strong>✔ 使用方式：</strong> 浏览器装 Tampermonkey → 新建脚本 → 粘贴对应源码 → 保存 → 打开匹配域名即可。4 个脚本互相独立，可分别启用。
+  </div>
+
+  <footer>
+    pbcoding 的 4 个 UserScript · HTML 展示版
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'pbcoding-userscripts-theme';
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(THEME_KEY, t);
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', t === 'light');
+}
+(function init() {
+  const s = localStorage.getItem(THEME_KEY);
+  if (s === 'dark' || s === 'light') setTheme(s);
+  else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+
+function copySrc(id) {
+  const text = document.getElementById(id).innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('源码已复制')).catch(() => fallback(text));
+  } else fallback(text);
+}
+function fallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('源码已复制'); } catch (e) { alert('复制失败，请手动复制'); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
