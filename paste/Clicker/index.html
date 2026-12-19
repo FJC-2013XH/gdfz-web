@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>连点器 &amp; 关机大作战 - 源码说明</title>
+<style>
+  :root {
+    --accent: #58a6ff; --green: #3fb950; --red: #f85149;
+    --radius: 8px; --font-mono: Consolas, "Cascadia Code", "Courier New", monospace;
+  }
+  html[data-theme="dark"] {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --text:#c9d1d9; --muted:#8b949e; --code-bg:#0b0f14;
+    --btn-text:#0d1117; --link:#58a6ff;
+    --kw:#ff7b72; --str:#a5d6ff; --cmd:#d2a8ff; --cmt:#8b949e;
+  }
+  html[data-theme="light"] {
+    --bg:#ffffff; --panel:#f6f8fa; --border:#d0d7de;
+    --text:#1f2328; --muted:#656d76; --code-bg:#f3f5f7;
+    --btn-text:#ffffff; --link:#0969da;
+    --kw:#cf222e; --str:#0a3069; --cmd:#8250df; --cmt:#6e7781;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:24px; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;
+    line-height:1.7; transition:background .25s,color .25s;
+  }
+  .wrap { max-width:920px; margin:0 auto; }
+  header {
+    border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:20px;
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  h1 { margin:0 0 6px; font-size:1.6rem; color:var(--accent); }
+  .subtitle { color:var(--muted); font-size:0.9rem; }
+  .theme-switch {
+    display:flex; align-items:center; gap:8px; background:var(--panel);
+    border:1px solid var(--border); border-radius:999px; padding:4px; user-select:none;
+  }
+  .theme-switch button {
+    border:none; background:transparent; color:var(--muted);
+    padding:6px 14px; border-radius:999px; cursor:pointer;
+    font-size:0.88rem; font-family:inherit;
+  }
+  .theme-switch button.active { background:var(--accent); color:var(--btn-text); font-weight:600; }
+
+  h2 {
+    font-size:1.18rem; margin:28px 0 10px; padding-left:10px;
+    border-left:4px solid var(--accent);
+  }
+  h3 { font-size:1.05rem; margin:18px 0 8px; color:var(--accent); }
+  p { margin:8px 0; }
+  code.inline {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:4px; padding:1px 6px; font-family:var(--font-mono);
+    font-size:0.88em; color:var(--accent);
+  }
+  pre {
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto;
+    font-family:var(--font-mono); font-size:0.84rem; line-height:1.55; margin:12px 0;
+  }
+  pre .cmt { color:var(--cmt); }
+  pre .kw  { color:var(--kw); }
+  pre .str { color:var(--str); }
+  pre .cmd { color:var(--cmd); }
+
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.92rem; }
+  th, td { border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); color:var(--accent); }
+
+  .notice {
+    border-left:4px solid var(--red); background:rgba(248,81,73,0.08);
+    padding:12px 16px; border-radius:6px; margin:16px 0;
+  }
+  .ok {
+    border-left:4px solid var(--green); background:rgba(63,185,80,0.08);
+    padding:12px 16px; border-radius:6px; margin:16px 0;
+  }
+  .btn {
+    display:inline-block; background:var(--accent); color:var(--btn-text);
+    border:none; border-radius:6px; padding:8px 18px; font-size:0.9rem;
+    font-weight:600; cursor:pointer; margin-top:8px; font-family:inherit;
+  }
+  .btn:hover { opacity:0.85; }
+
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .tags span {
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:999px; padding:3px 12px; font-size:0.85rem;
+    font-family:var(--font-mono); color:var(--muted);
+  }
+
+  details {
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:var(--radius); padding:10px 14px; margin:12px 0;
+  }
+  summary { cursor:pointer; font-weight:600; color:var(--accent); }
+
+  footer {
+    margin-top:40px; padding-top:16px; border-top:1px solid var(--border);
+    color:var(--muted); font-size:0.85rem; text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>连点器 &amp; 关机大作战</h1>
+      <div class="subtitle">两份 Windows C++ 源码 · HTML 展示版</div>
+    </div>
+    <div class="theme-switch" role="group" aria-label="主题切换">
+      <button id="btn-dark" type="button" onclick="setTheme('dark')">🌙 黑色</button>
+      <button id="btn-light" type="button" onclick="setTheme('light')">☀️ 白色</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    <strong>⚠ 这不是网页：</strong> 文件包含两个独立的 Windows C++ 程序源码（Win32 GUI 连点器 + 控制台小游戏）。
+    浏览器无法执行它们，本页仅作<strong>说明与源码展示</strong>。需用 MinGW / MSVC 编译为 <code class="inline">.exe</code> 后在 Windows 上运行。
+  </div>
+
+  <!-- ===================== 程序一 ===================== -->
+  <h2>一、连点器（Auto Clicker &amp; Key Presser）</h2>
+
+  <table>
+    <thead><tr><th>项目</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>类型</td><td>Win32 GUI 程序（<code class="inline">_tWinMain</code> + <code class="inline">WndProc</code>）</td></tr>
+      <tr><td>功能</td><td>定时模拟鼠标左键点击 / 键盘按键，可设置间隔、按住时长、热键</td></tr>
+      <tr><td>操作模式</td><td><code class="inline">MODE_MOUSE_CLICK</code>（仅鼠标）、<code class="inline">MODE_KEY_PRESS</code>（仅键盘）、<code class="inline">MODE_BOTH</code>（同时）</td></tr>
+      <tr><td>核心 API</td><td><code class="inline">mouse_event</code>、<code class="inline">keybd_event</code>、<code class="inline">GetAsyncKeyState</code>、<code class="inline">CreateThread</code></td></tr>
+      <tr><td>UI 控件</td><td>按钮、静态文本、编辑框、下拉框（模式 / 按键选择）</td></tr>
+      <tr><td>热键机制</td><td><code class="inline">KeyCheckThread</code> 轮询 <code class="inline">GetAsyncKeyState</code>，检测到热键（默认 F1）发 <code class="inline">WM_TOGGLE_ACTION</code> 切换启停</td></tr>
+      <tr><td>线程</td><td><code class="inline">ActionThread</code> 执行循环；<code class="inline">KeyCheckThread</code> 检测热键；<code class="inline">CREATE_SUSPENDED</code> + <code class="inline">ResumeThread</code></td></tr>
+      <tr><td>输入校验</td><td>间隔 1~5000ms、按住 0~5000ms，超范围钳制并回写编辑框</td></tr>
+      <tr><td>字体</td><td>微软雅黑 14px</td></tr>
+    </tbody>
+  </table>
+
+  <div class="notice">
+    <strong>注意：</strong> <code class="inline">mouse_event</code> / <code class="inline">keybd_event</code> 是旧 API（推荐 <code class="inline">SendInput</code>），
+    且模拟全局输入在部分游戏/安全软件下会被拦截。程序未处理 <code class="inline">WM_CLOSE</code>，只能通过 Exit 按钮或任务管理器退出。
+  </div>
+
+  <details>
+    <summary>展开：连点器核心代码节选</summary>
+    <pre><span class="cmt">// 操作模式枚举</span>
+<span class="kw">enum</span> ActionMode {
+    MODE_MOUSE_CLICK = 0,   <span class="cmt">// 仅鼠标点击</span>
+    MODE_KEY_PRESS = 1,     <span class="cmt">// 仅键盘按键</span>
+    MODE_BOTH = 2           <span class="cmt">// 鼠标+键盘同时</span>
+};
+
+<span class="cmt">// 操作线程：按模式执行</span>
+DWORD WINAPI ActionThread(LPVOID lpParam) {
+    <span class="kw">while</span> (bIsRunning &amp;&amp; !bThreadExit) {
+        <span class="kw">switch</span> (nActionMode) {
+            <span class="kw">case</span> MODE_MOUSE_CLICK:
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+                Sleep(nHoldTime);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                <span class="kw">break</span>;
+            <span class="kw">case</span> MODE_KEY_PRESS:
+                keybd_event((BYTE)nKeyToPress, 0, 0, 0);
+                Sleep(nHoldTime);
+                keybd_event((BYTE)nKeyToPress, 0, KEYEVENTF_KEYUP, 0);
+                <span class="kw">break</span>;
+            <span class="kw">case</span> MODE_BOTH:
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+                keybd_event((BYTE)nKeyToPress, 0, 0, 0);
+                Sleep(nHoldTime);
+                keybd_event((BYTE)nKeyToPress, 0, KEYEVENTF_KEYUP, 0);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                <span class="kw">break</span>;
+        }
+        Sleep(nPressFreq);
+    }
+    <span class="kw">return</span> 0;
+}
+
+<span class="cmt">// 热键检测线程</span>
+DWORD WINAPI KeyCheckThread(LPVOID lpParam) {
+    <span class="kw">while</span> (!bThreadExit) {
+        <span class="kw">if</span> (bIsSelecting) { <span class="cmt">/* 扫描 1~255 找按下的键，记录为热键 */</span> }
+        <span class="kw">if</span> (GetAsyncKeyState(bHotkeyVk) &amp; 0x8000) {
+            <span class="kw">if</span> (!bTriggerKeyPressed) {
+                bTriggerKeyPressed = <span class="kw">true</span>;
+                PostMessage(hWndMain, WM_TOGGLE_ACTION, 0, 0);
+            }
+        } <span class="kw">else</span> bTriggerKeyPressed = <span class="kw">false</span>;
+        Sleep(10);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+  </details>
+
+  <!-- ===================== 程序二 ===================== -->
+  <h2>二、关机大作战 v1.4（控制台小游戏）</h2>
+
+  <table>
+    <thead><tr><th>项目</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>类型</td><td>控制台程序（<code class="inline">main</code> + <code class="inline">conio.h</code> + <code class="inline">windows.h</code>）</td></tr>
+      <tr><td>玩法</td><td>从 <code class="inline">userlist.txt</code> 读玩家名单，轮流抽奖：空格停止轮盘，随机落到 6 格之一</td></tr>
+      <tr><td>格子效果</td><td><code class="inline">shutdown</code>（<code class="inline">shutdown /r /t 60</code> 60 秒后重启）、<code class="inline">cmd</code>（连开 5 个 cmd 窗口）、<code class="inline">空</code>（无事）</td></tr>
+      <tr><td>计分</td><td>结果写入 <code class="inline">scores.txt</code>，下次启动自动读取并显示 5 秒</td></tr>
+      <tr><td>技术点</td><td><code class="inline">gotoxy</code> 光标定位、<code class="inline">hidecur</code> 隐藏光标、<code class="inline">noedit</code> 关闭快速编辑、<code class="inline">SetConsoleTextAttribute</code> 设色、<code class="inline">Random</code> 类（<code class="inline">mt19937</code>）</td></tr>
+    </tbody>
+  </table>
+
+  <div class="notice">
+    <strong>⚠ 风险提示：</strong> 该程序会<strong>真的触发系统重启</strong>（<code class="inline">shutdown /r /t 60</code>）并<strong>弹出 5 个 cmd 窗口</strong>，属于恶作剧性质。请在虚拟机或完全可控的环境中测试，切勿在他人电脑上运行。
+  </div>
+
+  <details>
+    <summary>展开：关机大作战核心代码节选</summary>
+    <pre><span class="cmt">// 轮盘格子名称（1~6）</span>
+<span class="kw">const</span> string cmd_name[10] = {
+    <span class="str">"-1"</span>, <span class="str">"空"</span>, <span class="str">"shutdown"</span>, <span class="str">"空"</span>,
+    <span class="str">"空"</span>, <span class="str">"cmd"</span>, <span class="str">"空"</span>
+};
+
+<span class="cmt">// 执行格子效果</span>
+<span class="kw">void</span> run(<span class="kw">int</span> u, <span class="kw">int</span> id) {
+    <span class="kw">if</span> (id == 2) {
+        player[u].shutdown++;
+        score();
+        system(<span class="str">"shutdown /r /t 60"</span>);   <span class="cmt">// 60 秒后重启</span>
+    } <span class="kw">else if</span> (id == 5) {
+        player[u].cmd++;
+        score();
+        system(<span class="str">"start cmd"</span>);           <span class="cmt">// 连开 5 个</span>
+        system(<span class="str">"start cmd"</span>);
+        system(<span class="str">"start cmd"</span>);
+        system(<span class="str">"start cmd"</span>);
+        system(<span class="str">"start cmd"</span>);
+    } <span class="kw">else</span> {
+        player[u].empty++;
+        score();
+    }
+}
+
+<span class="cmt">// 主循环：轮盘 + 空格停止</span>
+<span class="kw">while</span> (1) {
+    <span class="cmt">// 显示用户列表（当前玩家红底高亮）</span>
+    <span class="kw">int</span> select = gen.rand(1, 6);
+    <span class="kw">while</span> (1) {
+        gotoxy(0, 4);
+        draw(select);
+        printf(<span class="str">"按下空格键停止"</span>);
+        <span class="kw">if</span> (GetAsyncKeyState(VK_SPACE)) <span class="kw">break</span>;
+        select = select % 6 + 1;
+        Sleep(50);
+    }
+    run(cur, select);
+    cur = cur % n + 1;
+    <span class="kw">while</span> (GetAsyncKeyState(VK_SPACE));
+    Sleep(1000);
+}</pre>
+  </details>
+
+  <!-- ===================== 编译 ===================== -->
+  <h2>三、编译与运行</h2>
+  <p>两个程序均需在 Windows 上编译。以 MinGW-w64 为例：</p>
+  <pre><span class="cmt">:: 连点器（Win32 GUI，需链接 user32/kernel32）</span>
+g++ -o clicker.exe clicker.cpp -mwindows -luser32 -lkernel32 -O2 -std=c++17
+
+<span class="cmt">:: 关机大作战（控制台）</span>
+g++ -o shutdown_game.exe shutdown_game.cpp -O2 -std=c++17</pre>
+  <p>关机大作战需同目录放 <code class="inline">userlist.txt</code>（每行一个用户名），运行后会生成/更新 <code class="inline">scores.txt</code>。</p>
+
+  <div class="ok">
+    <strong>✔ 总结：</strong> 连点器是正经的自动化小工具（鼠标/键盘模拟 + 热键启停 + 三模式）；关机大作战是恶作剧小游戏（真会重启 + 弹 cmd）。两者都是单文件 C++，无第三方依赖（仅 Windows API）。
+  </div>
+
+  <footer>
+    连点器 &amp; 关机大作战 v1.4 · Made by pbcoding · HTML 展示版
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'clicker-game-theme';
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(THEME_KEY, t);
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', t === 'light');
+}
+(function init() {
+  const s = localStorage.getItem(THEME_KEY);
+  if (s === 'dark' || s === 'light') setTheme(s);
+  else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+</body>
+</html>
