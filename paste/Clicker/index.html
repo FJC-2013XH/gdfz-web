@@ -653,7 +653,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
   </details>
 
   <!-- ===================== 程序二 ===================== -->
-  <h2>二、关机大作战 v1.4（控制台小游戏）</h2>
+    <h2>二、关机大作战 v1.4（控制台小游戏）</h2>
 
   <table>
     <thead><tr><th>项目</th><th>说明</th></tr></thead>
@@ -670,51 +670,135 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     <strong>⚠ 风险提示：</strong> 该程序会<strong>真的触发系统重启</strong>（<code class="inline">shutdown /r /t 60</code>）并<strong>弹出 5 个 cmd 窗口</strong>，属于恶作剧性质。请在虚拟机或完全可控的环境中测试，切勿在他人电脑上运行。
   </div>
 
-  <details>
-    <summary>展开：关机大作战核心代码节选</summary>
-    <pre><span class="cmt">// 轮盘格子名称（1~6）</span>
-<span class="kw">const</span> string cmd_name[10] = {
-    <span class="str">"-1"</span>, <span class="str">"空"</span>, <span class="str">"shutdown"</span>, <span class="str">"空"</span>,
-    <span class="str">"空"</span>, <span class="str">"cmd"</span>, <span class="str">"空"</span>
+  <details open>
+    <summary>展开：关机大作战完整源码</summary>
+    <pre id="game-src"><span class="cmt">#include&lt;iostream&gt;</span>
+<span class="cmt">#include&lt;conio.h&gt;</span>
+<span class="cmt">#include&lt;windows.h&gt;</span>
+<span class="cmt">#include&lt;fstream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">bool</span> pk(<span class="kw">int</span> vk){<span class="kw">return</span> (GetAsyncKeyState(vk)&amp;0x8000);}
+<span class="kw">void</span> gotoxy(<span class="kw">int</span> x,<span class="kw">int</span> y){COORD pos={(<span class="kw">short</span>)x,(<span class="kw">short</span>)y};HANDLE hOut=GetStdHandle(STD_OUTPUT_HANDLE);SetConsoleCursorPosition(hOut,pos);}
+<span class="kw">void</span> hidecur(){CONSOLE_CURSOR_INFO cursor_info={1,0};SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE),&amp;cursor_info);}
+<span class="kw">void</span> putnstr(<span class="kw">int</span> n, string s){<span class="kw">for</span>(<span class="kw">int</span> _=1;_&lt;=n;_++)cout &lt;&lt; s;}
+<span class="kw">void</span> noedit(){HANDLE hStdin=GetStdHandle(STD_INPUT_HANDLE);DWORD mode;GetConsoleMode(hStdin,&amp;mode);mode&amp;=~ENABLE_QUICK_EDIT_MODE;mode&amp;=~ENABLE_INSERT_MODE;mode&amp;=~ENABLE_MOUSE_INPUT;SetConsoleMode(hStdin,mode);}
+<span class="kw">void</span> setcolor(<span class="kw">int</span> x){SetConsoleTextAttribute(GetStdHandle(4294967285u),x);}
+
+<span class="kw">const int</span> max_user=10;
+<span class="kw">const</span> string cmd_name[10]={
+	<span class="str">"-1"</span>,
+	<span class="str">"空"</span>,
+	<span class="str">"shutdown"</span>,
+	<span class="str">"空"</span>,
+	<span class="str">"空"</span>,
+	<span class="str">"cmd"</span>,
+	<span class="str">"空"</span>
 };
+string username[max_user+2];
+<span class="kw">int</span> n;
+<span class="kw">struct</span> playerdata{
+	<span class="kw">int</span> empty, shutdown, cmd;
+} player[max_user+2];
 
-<span class="cmt">// 执行格子效果</span>
-<span class="kw">void</span> run(<span class="kw">int</span> u, <span class="kw">int</span> id) {
-    <span class="kw">if</span> (id == 2) {
-        player[u].shutdown++;
-        score();
-        system(<span class="str">"shutdown /r /t 60"</span>);   <span class="cmt">// 60 秒后重启</span>
-    } <span class="kw">else if</span> (id == 5) {
-        player[u].cmd++;
-        score();
-        system(<span class="str">"start cmd"</span>);           <span class="cmt">// 连开 5 个</span>
-        system(<span class="str">"start cmd"</span>);
-        system(<span class="str">"start cmd"</span>);
-        system(<span class="str">"start cmd"</span>);
-        system(<span class="str">"start cmd"</span>);
-    } <span class="kw">else</span> {
-        player[u].empty++;
-        score();
-    }
+<span class="kw">void</span> draw(<span class="kw">int</span> id){
+	printf(<span class="str">"+--------------+\n"</span>);
+	printf(<span class="str">"|%14s|\n"</span>, cmd_name[id].c_str());
+	printf(<span class="str">"+--------------+\n"</span>);
 }
+<span class="kw">void</span> score(){
+	ofstream out(<span class="str">"scores.txt"</span>);
+	<span class="kw">for</span>(<span class="kw">int</span> i=1;i&lt;=n;i++){
+<span class="cmt">//		fprintf(out, "%s:空 x %d, cmd x %d, shutdown x %d", username[i], player[i].empty, player[i].cmd, player[i].shutdown);</span>
+		out &lt;&lt; username[i] &lt;&lt; <span class="str">":空 = "</span> &lt;&lt; player[i].empty &lt;&lt; <span class="str">", cmd = "</span> &lt;&lt; player[i].cmd &lt;&lt; <span class="str">", shutdown = "</span> &lt;&lt; player[i].shutdown &lt;&lt; <span class="str">"\n"</span>;
+	}
+}
+<span class="kw">void</span> run(<span class="kw">int</span> u, <span class="kw">int</span> id){
+	<span class="kw">if</span>(id==2){
+		player[u].shutdown++;
+		score();
+		system(<span class="str">"shutdown /r /t 60"</span>);
+	}
+	<span class="kw">else if</span>(id==5){
+		player[u].cmd++;
+		score();
+		system(<span class="str">"start cmd"</span>);
+		system(<span class="str">"start cmd"</span>);
+		system(<span class="str">"start cmd"</span>);
+		system(<span class="str">"start cmd"</span>);
+		system(<span class="str">"start cmd"</span>);
+	}
+	<span class="kw">else</span>{
+		player[u].empty++;
+		score();
+	}
+}
+<span class="cmt">#include&lt;random&gt;</span>
+<span class="kw">class</span> Random{mt19937 g;<span class="kw">public</span>:Random(<span class="kw">unsigned</span> s=random_device{}()):g(s){}<span class="kw">int</span> rand(<span class="kw">int</span> a,<span class="kw">int</span> b){<span class="kw">return</span> uniform_int_distribution&lt;<span class="kw">int</span>&gt;(a,b)(g);}};
 
-<span class="cmt">// 主循环：轮盘 + 空格停止</span>
-<span class="kw">while</span> (1) {
-    <span class="cmt">// 显示用户列表（当前玩家红底高亮）</span>
-    <span class="kw">int</span> select = gen.rand(1, 6);
-    <span class="kw">while</span> (1) {
-        gotoxy(0, 4);
-        draw(select);
-        printf(<span class="str">"按下空格键停止"</span>);
-        <span class="kw">if</span> (GetAsyncKeyState(VK_SPACE)) <span class="kw">break</span>;
-        select = select % 6 + 1;
-        Sleep(50);
-    }
-    run(cur, select);
-    cur = cur % n + 1;
-    <span class="kw">while</span> (GetAsyncKeyState(VK_SPACE));
-    Sleep(1000);
+<span class="kw">int</span> main(){
+	hidecur();
+	noedit();
+	Random gen;
+	printf(<span class="str">"===关机大作战===\n"</span>);
+	printf(<span class="str">"Made by pbcoding.\n\n"</span>);
+	ifstream user(<span class="str">"userlist.txt"</span>);
+	<span class="kw">while</span>(user &gt;&gt; username[++n]);
+	n--;
+	user.close();
+	ifstream readscore(<span class="str">"scores.txt"</span>);
+	<span class="kw">if</span>(readscore.is_open()){
+		<span class="kw">for</span>(<span class="kw">int</span> i=1;i&lt;=n;i++){
+			string tmp;
+			<span class="kw">char</span> tmp2;
+			readscore &gt;&gt; tmp &gt;&gt; tmp2 &gt;&gt; player[i].empty &gt;&gt; tmp2 &gt;&gt; tmp &gt;&gt; tmp2 &gt;&gt; player[i].cmd &gt;&gt; tmp2 &gt;&gt; tmp &gt;&gt; tmp2 &gt;&gt; player[i].shutdown;
+		}
+		gotoxy(0, 3);
+		printf(<span class="str">"已加载得分数据:\n"</span>);
+		<span class="kw">for</span>(<span class="kw">int</span> i=1;i&lt;=n;i++){
+			printf(<span class="str">"%s:空 = %d, cmd = %d, shutdown = %d\n"</span>, username[i].c_str(), player[i].empty, player[i].cmd, player[i].shutdown);
+		}
+		Sleep(5000);
+		gotoxy(0, 3);
+		<span class="kw">for</span>(<span class="kw">int</span> i=1;i&lt;=n+1;i++){
+			printf(<span class="str">"                                                    \n"</span>);
+		}
+	}
+	readscore.close();
+	<span class="kw">int</span> cur=1;
+	<span class="kw">while</span>(1){
+		gotoxy(0, 3);
+		printf(<span class="str">"用户列表："</span>);
+		<span class="kw">for</span>(<span class="kw">int</span> i=1;i&lt;=n;i++){
+			<span class="kw">if</span>(i==cur){
+				setcolor(BACKGROUND_RED|BACKGROUND_INTENSITY|0x7);
+				cout &lt;&lt; username[i];
+				setcolor(0x7);
+			}
+			<span class="kw">else</span>{
+				cout &lt;&lt; username[i];
+			}
+			cout &lt;&lt; <span class="str">",."</span>[(i==n?1:0)];
+		}
+		<span class="kw">int</span> select=gen.rand(1, 6);
+		<span class="kw">while</span>(1){
+			gotoxy(0, 4);
+			draw(select);
+			printf(<span class="str">"按下空格键停止"</span>);
+			<span class="kw">if</span>(GetAsyncKeyState(VK_SPACE)) <span class="kw">break</span>;
+			select = select%6+1;
+			Sleep(50);
+		}
+		gotoxy(0, 7);
+		printf(<span class="str">"恭喜！                     \n"</span>);
+		run(cur, select);
+		cur = cur%n+1;
+		<span class="kw">while</span>(GetAsyncKeyState(VK_SPACE));
+		Sleep(1000);
+	}
+	<span class="kw">return</span> 0;
 }</pre>
+    <button class="btn" onclick="copyGame()">复制完整源码</button>
   </details>
 
   <!-- ===================== 编译 ===================== -->
@@ -757,11 +841,25 @@ function copyClicker() {
     navigator.clipboard.writeText(text).then(() => alert('连点器源码已复制')).catch(() => fallbackClicker(text));
   } else fallbackClicker(text);
 }
+  
 function fallbackClicker(text) {
   const ta = document.createElement('textarea');
   ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
   try { document.execCommand('copy'); alert('连点器源码已复制'); } catch (e) { alert('复制失败，请手动复制'); }
+  document.body.removeChild(ta);
+}
+  function copyGame() {
+  const text = document.getElementById('game-src').innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('关机大作战源码已复制')).catch(() => fallbackGame(text));
+  } else fallbackGame(text);
+}
+function fallbackGame(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('关机大作战源码已复制'); } catch (e) { alert('复制失败，请手动复制'); }
   document.body.removeChild(ta);
 }
 </script>
