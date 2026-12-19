@@ -3,58 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>pbcoding · 项目导航</title>
+<title>项目导航</title>
 <style>
   :root {
-    --accent:#58a6ff;
-    --accent2:#a371f7;
-    --green:#3fb950;
-    --red:#f85149;
-    --radius:14px;
-    --font-mono:Consolas,"Cascadia Code","Courier New",monospace;
+    --accent: #58a6ff;
+    --accent2: #a371f7;
+    --green: #3fb950;
+    --red: #f85149;
+    --radius: 20px;
+    --font-mono: Consolas, "Cascadia Code", "Courier New", monospace;
   }
   html[data-theme="dark"] {
-    --bg:#0b0f14;
-    --bg2:#0d1117;
-    --panel:#161b22;
-    --panel-hover:#1c2430;
-    --border:#30363d;
-    --text:#e6edf3;
-    --muted:#8b949e;
-    --code-bg:#0b0f14;
-    --btn-text:#0d1117;
-    --link:#58a6ff;
-    --glow:rgba(88,166,255,.18);
+    --bg: #090d13;
+    --panel: #121821;
+    --panel-hover: #18212e;
+    --border: #263142;
+    --border-hover: #4b74b8;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --code-bg: #0b0f14;
+    --btn-text: #090d13;
+    --link: #58a6ff;
+    --glow: rgba(88, 166, 255, 0.16);
+    --icon-1: #58a6ff;
+    --icon-2: #a371f7;
+    --icon-3: #3fb950;
+    --icon-4: #f0883e;
   }
   html[data-theme="light"] {
-    --bg:#f6f8fa;
-    --bg2:#ffffff;
-    --panel:#ffffff;
-    --panel-hover:#f0f6fc;
-    --border:#d0d7de;
-    --text:#1f2328;
-    --muted:#656d76;
-    --code-bg:#f3f5f7;
-    --btn-text:#ffffff;
-    --link:#0969da;
-    --glow:rgba(9,105,218,.12);
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel-hover: #ffffff;
+    --border: #dce3ec;
+    --border-hover: #6b9cf0;
+    --text: #1f2328;
+    --muted: #656d76;
+    --code-bg: #f3f5f7;
+    --btn-text: #ffffff;
+    --link: #0969da;
+    --glow: rgba(9, 105, 218, 0.10);
+    --icon-1: #2563eb;
+    --icon-2: #7c3aed;
+    --icon-3: #16a34a;
+    --icon-4: #ea580c;
   }
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 32px 20px 60px;
+    padding: 36px 20px 64px;
     background:
-      radial-gradient(900px 400px at 15% -10%, var(--glow), transparent 60%),
-      radial-gradient(700px 350px at 90% 0%, var(--glow), transparent 55%),
+      radial-gradient(800px 360px at 12% -8%, var(--glow), transparent 65%),
+      radial-gradient(650px 320px at 92% 0%, var(--glow), transparent 60%),
       var(--bg);
     color: var(--text);
     font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
     line-height: 1.65;
     transition: background .3s, color .3s;
   }
-  .wrap { max-width: 1040px; margin: 0 auto; }
+  .wrap { max-width: 1060px; margin: 0 auto; }
 
   /* ===== 头部 ===== */
   header {
@@ -63,7 +72,7 @@
     justify-content: space-between;
     gap: 18px;
     flex-wrap: wrap;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
     padding-bottom: 18px;
     border-bottom: 1px solid var(--border);
   }
@@ -125,9 +134,9 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-left: 4px solid var(--accent);
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 12px 16px;
-    margin-bottom: 26px;
+    margin-bottom: 28px;
     color: var(--muted);
     font-size: .9rem;
   }
@@ -136,8 +145,8 @@
   /* ===== 卡片网格 ===== */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
   }
   .card {
     position: relative;
@@ -147,11 +156,11 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 18px 16px;
+    padding: 20px 22px 18px;
     text-decoration: none;
     color: var(--text);
     overflow: hidden;
-    transition: transform .2s ease, border-color .2s, background .2s, box-shadow .2s;
+    transition: transform .22s ease, border-color .22s, background .22s, box-shadow .22s;
   }
   .card::before {
     content: "";
@@ -160,36 +169,43 @@
     height: 3px;
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     opacity: 0;
-    transition: opacity .2s;
+    transition: opacity .22s;
   }
   .card:hover {
     transform: translateY(-4px);
     background: var(--panel-hover);
-    border-color: var(--accent);
-    box-shadow: 0 10px 28px -12px var(--glow);
+    border-color: var(--border-hover);
+    box-shadow: 0 14px 32px -14px var(--glow);
   }
   .card:hover::before { opacity: 1; }
 
   .card-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
+  /* 图标：无背景，纯 SVG */
   .folder-icon {
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
     display: grid;
     place-items: center;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    font-size: 20px;
-    box-shadow: 0 6px 16px -6px var(--glow);
+    color: var(--accent);
+    transition: transform .22s ease;
   }
+  .folder-icon svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+  }
+  .card:hover .folder-icon {
+    transform: scale(1.08);
+  }
+
   .card h2 {
     margin: 0;
-    font-size: 1.12rem;
+    font-size: 1.14rem;
     font-family: var(--font-mono);
     letter-spacing: .3px;
   }
@@ -218,7 +234,7 @@
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: 999px;
-    padding: 2px 9px;
+    padding: 2px 10px;
   }
   .card-foot {
     display: flex;
@@ -237,9 +253,8 @@
   }
   .card:hover .open-arrow { transform: translateX(4px); }
 
-  /* ===== 页脚 ===== */
   footer {
-    margin-top: 42px;
+    margin-top: 44px;
     padding-top: 18px;
     border-top: 1px solid var(--border);
     color: var(--muted);
@@ -277,14 +292,20 @@
 
   <div class="hint">
     <span>📁</span>
-    <div><strong>使用说明：</strong>每个指引卡片对应当前目录下的一个子文件夹，点击卡片即可打开该文件夹（或其中的 <code>index.html</code>）。若浏览器直接列出目录，请手动双击进入。</div>
+    <div><strong>使用说明：</strong>每个指引卡片对应当前目录下的一个子文件夹，点击卡片即可打开该文件夹（或其中的 <code>index.html</code>）。</div>
   </div>
 
   <main class="grid">
 
+    <!-- Clicker -->
     <a class="card" href="./Clicker/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🖱️</div>
+        <div class="folder-icon" style="color: var(--icon-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="3" width="12" height="18" rx="6"/>
+            <line x1="12" y1="7" x2="12" y2="11"/>
+          </svg>
+        </div>
         <div>
           <h2>Clicker</h2>
           <div class="path">./Clicker/</div>
@@ -295,9 +316,19 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- atcoder -->
     <a class="card" href="./atcoder/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🏆</div>
+        <div class="folder-icon" style="color: var(--icon-2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
         <div>
           <h2>atcoder</h2>
           <div class="path">./atcoder/</div>
@@ -308,9 +339,16 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- codeforces -->
     <a class="card" href="./codeforces/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">📈</div>
+        <div class="folder-icon" style="color: var(--icon-3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
         <div>
           <h2>codeforces</h2>
           <div class="path">./codeforces/</div>
@@ -321,9 +359,14 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- goj -->
     <a class="card" href="./goj/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🧩</div>
+        <div class="folder-icon" style="color: var(--icon-2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>
+          </svg>
+        </div>
         <div>
           <h2>goj</h2>
           <div class="path">./goj/</div>
@@ -334,9 +377,16 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- lock -->
     <a class="card" href="./lock/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🔒</div>
+        <div class="folder-icon" style="color: var(--icon-4)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            <circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
         <div>
           <h2>lock</h2>
           <div class="path">./lock/</div>
@@ -347,9 +397,17 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- opennet -->
     <a class="card" href="./opennet/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🌐</div>
+        <div class="folder-icon" style="color: var(--icon-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18"/>
+            <path d="M12 3a14 14 0 0 1 0 18"/>
+            <path d="M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+        </div>
         <div>
           <h2>opennet</h2>
           <div class="path">./opennet/</div>
@@ -360,9 +418,16 @@
       <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
     </a>
 
+    <!-- pbcoding -->
     <a class="card" href="./pbcoding/" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="folder-icon">🧰</div>
+        <div class="folder-icon" style="color: var(--icon-3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
         <div>
           <h2>pbcoding</h2>
           <div class="path">./pbcoding/</div>
