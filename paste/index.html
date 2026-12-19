@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pbcoding · 项目导航</title>
+<style>
+  :root {
+    --accent:#58a6ff;
+    --accent2:#a371f7;
+    --green:#3fb950;
+    --red:#f85149;
+    --radius:14px;
+    --font-mono:Consolas,"Cascadia Code","Courier New",monospace;
+  }
+  html[data-theme="dark"] {
+    --bg:#0b0f14;
+    --bg2:#0d1117;
+    --panel:#161b22;
+    --panel-hover:#1c2430;
+    --border:#30363d;
+    --text:#e6edf3;
+    --muted:#8b949e;
+    --code-bg:#0b0f14;
+    --btn-text:#0d1117;
+    --link:#58a6ff;
+    --glow:rgba(88,166,255,.18);
+  }
+  html[data-theme="light"] {
+    --bg:#f6f8fa;
+    --bg2:#ffffff;
+    --panel:#ffffff;
+    --panel-hover:#f0f6fc;
+    --border:#d0d7de;
+    --text:#1f2328;
+    --muted:#656d76;
+    --code-bg:#f3f5f7;
+    --btn-text:#ffffff;
+    --link:#0969da;
+    --glow:rgba(9,105,218,.12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+    background:
+      radial-gradient(900px 400px at 15% -10%, var(--glow), transparent 60%),
+      radial-gradient(700px 350px at 90% 0%, var(--glow), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+    line-height: 1.65;
+    transition: background .3s, color .3s;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  /* ===== 头部 ===== */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand h1 {
+    margin: 0 0 6px;
+    font-size: 1.9rem;
+    letter-spacing: .5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand .subtitle { color: var(--muted); font-size: .95rem; }
+  .brand .badge {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: .78rem;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 12px;
+  }
+
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    user-select: none;
+  }
+  .theme-switch button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: .86rem;
+    font-family: inherit;
+    transition: .2s;
+  }
+  .theme-switch button.active {
+    background: var(--accent);
+    color: var(--btn-text);
+    font-weight: 600;
+  }
+  .theme-switch button:hover:not(.active) { color: var(--text); }
+
+  /* ===== 提示条 ===== */
+  .hint {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 26px;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  .hint strong { color: var(--text); }
+
+  /* ===== 卡片网格 ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    text-decoration: none;
+    color: var(--text);
+    overflow: hidden;
+    transition: transform .2s ease, border-color .2s, background .2s, box-shadow .2s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    background: var(--panel-hover);
+    border-color: var(--accent);
+    box-shadow: 0 10px 28px -12px var(--glow);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .folder-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 6px 16px -6px var(--glow);
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-family: var(--font-mono);
+    letter-spacing: .3px;
+  }
+  .card .path {
+    font-family: var(--font-mono);
+    font-size: .76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card p {
+    margin: 0;
+    font-size: .9rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .tags span {
+    font-size: .74rem;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .open-arrow {
+    color: var(--accent);
+    font-weight: 600;
+    transition: transform .2s;
+  }
+  .card:hover .open-arrow { transform: translateX(4px); }
+
+  /* ===== 页脚 ===== */
+  footer {
+    margin-top: 42px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .84rem;
+    text-align: center;
+  }
+  footer code {
+    font-family: var(--font-mono);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 20px 14px 40px; }
+    .brand h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>pbcoding · 项目导航</h1>
+      <div class="subtitle">点击卡片进入对应文件夹 · 本地资源索引</div>
+      <span class="badge">index.html · 与 7 个文件夹同级</span>
+    </div>
+    <div class="theme-switch" role="group" aria-label="主题切换">
+      <button id="btn-dark" type="button" onclick="setTheme('dark')">🌙 黑色</button>
+      <button id="btn-light" type="button" onclick="setTheme('light')">☀️ 白色</button>
+    </div>
+  </header>
+
+  <div class="hint">
+    <span>📁</span>
+    <div><strong>使用说明：</strong>每个指引卡片对应当前目录下的一个子文件夹，点击卡片即可打开该文件夹（或其中的 <code>index.html</code>）。若浏览器直接列出目录，请手动双击进入。</div>
+  </div>
+
+  <main class="grid">
+
+    <a class="card" href="./Clicker/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🖱️</div>
+        <div>
+          <h2>Clicker</h2>
+          <div class="path">./Clicker/</div>
+        </div>
+      </div>
+      <p>Windows 自动连点器 / 按键器。支持仅鼠标点击、仅键盘按键、鼠标+键盘同时三种模式，可自定义间隔、按住时长与热键（默认 F1）。</p>
+      <div class="tags"><span>Win32 API</span><span>C++</span><span>连点器</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./atcoder/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🏆</div>
+        <div>
+          <h2>atcoder</h2>
+          <div class="path">./atcoder/</div>
+        </div>
+      </div>
+      <p>AtCoder 相关资源：题解、脚本、训练记录或辅助工具，入口目录。</p>
+      <div class="tags"><span>OJ</span><span>AtCoder</span><span>训练</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./codeforces/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">📈</div>
+        <div>
+          <h2>codeforces</h2>
+          <div class="path">./codeforces/</div>
+        </div>
+      </div>
+      <p>Codeforces 相关资源：题解、辅助脚本、比赛记录或本地工具，入口目录。</p>
+      <div class="tags"><span>OJ</span><span>Codeforces</span><span>竞赛</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./goj/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🧩</div>
+        <div>
+          <h2>goj</h2>
+          <div class="path">./goj/</div>
+        </div>
+      </div>
+      <p>GOJ / Hydro 相关：油猴脚本（自动替换 677、自动展开未完成训练章节）等题库增强工具。</p>
+      <div class="tags"><span>UserScript</span><span>Hydro</span><span>题库增强</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./lock/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🔒</div>
+        <div>
+          <h2>lock</h2>
+          <div class="path">./lock/</div>
+        </div>
+      </div>
+      <p>BetterWinLockScreen 相关：Windows 自定义锁屏（WebView2 界面 + 图片/视频背景 + 应用内解锁密码）。</p>
+      <div class="tags"><span>锁屏</span><span>WebView2</span><span>C++</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./opennet/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🌐</div>
+        <div>
+          <h2>opennet</h2>
+          <div class="path">./opennet/</div>
+        </div>
+      </div>
+      <p>Open net 2.6 批处理脚本：停止/删除网络过滤驱动、结束管控类进程、把 DNS 改为 8.8.8.8 与 114.114.114.114。</p>
+      <div class="tags"><span>BAT</span><span>DNS</span><span>网络</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+    <a class="card" href="./pbcoding/" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="folder-icon">🧰</div>
+        <div>
+          <h2>pbcoding</h2>
+          <div class="path">./pbcoding/</div>
+        </div>
+      </div>
+      <p>pbcoding 的工具合集：用户脚本、小游戏（关机大作战）、蓝奏云自动下载、洛谷背景补丁等杂项。</p>
+      <div class="tags"><span>合集</span><span>UserScript</span><span>小工具</span></div>
+      <div class="card-foot"><span>打开文件夹</span><span class="open-arrow">→</span></div>
+    </a>
+
+  </main>
+
+  <footer>
+    将本文件保存为 <code>index.html</code> 并与 7 个文件夹放在同一级目录 · 卡片文案可直接编辑
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'pbcoding-nav-theme';
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(THEME_KEY, t);
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', t === 'light');
+}
+(function init() {
+  const s = localStorage.getItem(THEME_KEY);
+  if (s === 'dark' || s === 'light') setTheme(s);
+  else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+</body>
+</html>
