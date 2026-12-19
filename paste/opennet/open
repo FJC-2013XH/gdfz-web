@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open net 2.6 - 脚本说明</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --code-bg: #0b0f14;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 0.9rem; }
+  h2 {
+    font-size: 1.15rem;
+    margin: 28px 0 10px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  p { margin: 8px 0; }
+  code.inline {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  pre .cmt { color: var(--muted); }
+  pre .kw  { color: #ff7b72; }
+  pre .str { color: #a5d6ff; }
+  pre .cmd { color: #d2a8ff; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  .warn {
+    border-left: 4px solid var(--red);
+    background: rgba(248, 81, 73, 0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 16px 0;
+  }
+  .ok {
+    border-left: 4px solid var(--green);
+    background: rgba(63, 185, 80, 0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 16px 0;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn:hover { opacity: 0.85; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  th { background: var(--panel); color: var(--accent); }
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>===== Open net 2.6 =====</h1>
+    <div class="subtitle">Create by Pbcoding · Windows 批处理脚本（HTML 展示版）</div>
+  </header>
+
+  <p>本页面将原 <code class="inline">.bat</code> 脚本转为 HTML 呈现，保留全部逻辑与文案，用于阅读、说明与复制。</p>
+
+  <!-- ===================== 功能概览 ===================== -->
+  <h2>一、功能概览</h2>
+  <div class="panel">
+    <ul>
+      <li><strong>权限检查</strong>：使用 <code class="inline">net session</code> 探测是否以管理员身份运行。</li>
+      <li><strong>基本操作</strong>：停止/删除网络过滤驱动，结束管控类进程。</li>
+      <li><strong>更改 DNS</strong>：列出网络适配器，由用户输入名称，设置主 DNS 为 <code class="inline">8.8.8.8</code>、备用 DNS 为 <code class="inline">114.114.114.114</code>。</li>
+    </ul>
+  </div>
+
+  <!-- ===================== 完整脚本 ===================== -->
+  <h2>二、完整脚本</h2>
+  <pre id="script"><span class="cmt">@echo off</span>
+<span class="cmd">chcp</span> 65001 &gt;nul
+<span class="cmd">echo</span> =====Open net 2.6=====
+<span class="cmd">echo</span> Create by Pbcoding.
+<span class="cmd">echo</span>.
+<span class="cmd">net session</span> &gt;nul 2&gt;&amp;1
+<span class="kw">if</span> %errorlevel% neq 0 (
+<span class="cmd">echo</span> 权限不足，需要提升。
+<span class="cmd">echo</span>.
+<span class="cmd">pause</span>
+<span class="cmd">exit</span>
+)
+<span class="cmd">echo</span> 正在进行基本操作……
+<span class="cmd">sc stop</span> tdnetfilter
+<span class="cmd">sc delete</span> tdnetfilter
+<span class="cmd">taskkill</span> -IM masterhelper.exe -f
+<span class="cmd">sc stop</span> tvnserver
+<span class="cmd">sc stop</span> STUDSRV
+<span class="cmd">sc stop</span> BSAgentSvr
+<span class="cmd">taskkill</span> -IM studentmain.exe -f
+<span class="cmd">taskkill</span> -IM ebClnt.exe -f
+<span class="cmd">taskkill</span> -IM ebMaintain.exe -f
+<span class="cmd">echo</span> 基本操作完成。
+<span class="cmd">pause</span>
+<span class="cmd">cls</span>
+<span class="cmd">echo</span> 更改DNS......
+<span class="cmd">echo</span> 如果你此时已经可以使用网络了，请关闭。
+<span class="cmd">echo</span> 如果此时网页还是加载不出来，请继续。
+<span class="cmd">echo</span>.
+<span class="cmd">pause</span>
+<span class="cmd">netsh</span> interface ipv4 show interface
+<span class="cmd">echo</span>.
+<span class="cmd">set</span> /p str="请输入你看到的&lt;已连接&gt;或&lt;已启用&gt;的适配器名称(可能是WLAN或以太网):"
+<span class="cmd">echo</span> 正在更改适配器"%str%"的DNS......
+<span class="cmd">netsh</span> interface ipv4 set dns name="%str%" static 8.8.8.8
+<span class="kw">if</span> %errorlevel% neq 0 (
+<span class="cmd">echo</span> 设置失败，请检查网络适配器名称是否正确。
+<span class="cmd">echo</span>.
+<span class="cmd">pause</span>
+<span class="cmd">exit</span>
+)
+<span class="cmd">echo</span> 成功更改适配器"%str%"的主DNS为8.8.8.8。
+<span class="cmd">netsh</span> interface ipv4 add dns name="%str%" 114.114.114.114 index=2
+<span class="cmd">echo</span> 成功更改适配器"%str%"的备用DNS为114.114.114.114。
+<span class="cmd">echo</span>.
+<span class="cmd">echo</span> 更改完成。
+<span class="cmd">echo</span>.
+<span class="cmd">timeout</span> /t 5</pre>
+  <button class="btn" onclick="copyScript()">复制脚本</button>
+
+  <!-- ===================== 逐段说明 ===================== -->
+  <h2>三、逐段说明</h2>
+
+  <table>
+    <thead>
+      <tr><th>阶段</th><th>关键命令</th><th>作用</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>初始化</td>
+        <td><code class="inline">chcp 65001</code></td>
+        <td>切换代码页为 UTF-8，确保中文正常显示。</td>
+      </tr>
+      <tr>
+        <td>权限检查</td>
+        <td><code class="inline">net session &gt;nul 2&gt;&amp;1</code></td>
+        <td>非管理员会返回非 0 错误码，脚本据此提示"权限不足"并退出。</td>
+      </tr>
+      <tr>
+        <td>基本操作</td>
+        <td><code class="inline">sc stop</code> / <code class="inline">sc delete</code></td>
+        <td>停止并删除 <code class="inline">tdnetfilter</code> 服务；停止 <code class="inline">tvnserver</code>、<code class="inline">STUDSRV</code>、<code class="inline">BSAgentSvr</code> 服务。</td>
+      </tr>
+      <tr>
+        <td>基本操作</td>
+        <td><code class="inline">taskkill -IM ... -f</code></td>
+        <td>强制结束 <code class="inline">masterhelper.exe</code>、<code class="inline">studentmain.exe</code>、<code class="inline">ebClnt.exe</code>、<code class="inline">ebMaintain.exe</code> 进程。</td>
+      </tr>
+      <tr>
+        <td>查看适配器</td>
+        <td><code class="inline">netsh interface ipv4 show interface</code></td>
+        <td>列出所有 IPv4 接口，供用户找到已连接的适配器名称。</td>
+      </tr>
+      <tr>
+        <td>用户输入</td>
+        <td><code class="inline">set /p str=...</code></td>
+        <td>读取用户输入的适配器名称，存入变量 <code class="inline">str</code>。</td>
+      </tr>
+      <tr>
+        <td>设置主 DNS</td>
+        <td><code class="inline">netsh interface ipv4 set dns ... static 8.8.8.8</code></td>
+        <td>将指定适配器的主 DNS 设为 Google 公共 DNS。失败时提示并退出。</td>
+      </tr>
+      <tr>
+        <td>设置备用 DNS</td>
+        <td><code class="inline">netsh interface ipv4 add dns ... 114.114.114.114 index=2</code></td>
+        <td>追加备用 DNS（114 公共 DNS），索引为 2。</td>
+      </tr>
+      <tr>
+        <td>收尾</td>
+        <td><code class="inline">timeout /t 5</code></td>
+        <td>等待 5 秒后结束窗口。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ===================== 注意事项 ===================== -->
+  <h2>四、注意事项</h2>
+
+  <div class="warn">
+    <strong>⚠ 执行前请确认：</strong>
+    <ul>
+      <li>必须以<strong>管理员身份</strong>运行，否则脚本直接退出。</li>
+      <li>脚本文件需以 <strong>UTF-8（无 BOM 或带 BOM 均可，配合 chcp 65001）</strong>保存，否则中文会乱码。</li>
+      <li><code class="inline">sc delete</code> 与 <code class="inline">taskkill -f</code> 属于破坏性操作，会移除驱动注册项并强制杀进程，请仅在自有设备或获得授权的环境中使用。</li>
+      <li>适配器名称需与 <code class="inline">netsh interface ipv4 show interface</code> 输出中的"已连接/已启用"项完全一致（如 <code class="inline">WLAN</code>、<code class="inline">以太网</code>）。</li>
+      <li>部分 <code class="inline">sc</code>/<code class="inline">taskkill</code> 命令未做错误检查，目标不存在时会打印错误但脚本继续执行。</li>
+    </ul>
+  </div>
+
+  <div class="ok">
+    <strong>✔ 正常流程：</strong> 管理员运行 → 停驱动/杀进程 → 若网络已可用可直接关闭 → 否则查看适配器并输入名称 → 设置主/备用 DNS → 完成。
+  </div>
+
+  <footer>
+    Open net 2.6 · Create by Pbcoding · HTML 展示版
+  </footer>
+
+</div>
+
+<script>
+function copyScript() {
+  const el = document.getElementById('script');
+  const text = el.innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('脚本已复制到剪贴板');
+    }).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    alert('脚本已复制到剪贴板');
+  } catch (e) {
+    alert('复制失败，请手动选择文本复制');
+  }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
