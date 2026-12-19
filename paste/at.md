@@ -1,6 +1,6 @@
 Atcoder Better
 ----------------------------------------
-
+```
 // ==UserScript==
 // @name         Atcoder Better!
 // @namespace    https://greasyfork.org/users/747162
@@ -17839,3 +17839,4 @@ async function OJB_migrateOjbBlockTranslationCache() {
 
     return migratedCount;
 }
+```
