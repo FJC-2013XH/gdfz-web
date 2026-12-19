@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetterWinLockScreen - README</title>
+<style>
+  :root {
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --radius: 8px;
+    --font-mono: Consolas, "Cascadia Code", "Courier New", monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --code-bg: #0b0f14;
+    --btn-text: #0d1117;
+    --link: #58a6ff;
+  }
+  html[data-theme="light"] {
+    --bg: #ffffff;
+    --panel: #f6f8fa;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #656d76;
+    --code-bg: #f3f5f7;
+    --btn-text: #ffffff;
+    --link: #0969da;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+    line-height: 1.7;
+    transition: background .25s, color .25s;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.7rem; color: var(--accent); }
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    user-select: none;
+  }
+  .theme-switch button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-family: inherit;
+  }
+  .theme-switch button.active {
+    background: var(--accent);
+    color: var(--btn-text);
+    font-weight: 600;
+  }
+
+  /* 徽章行 */
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .badge .left {
+    background: #555;
+    color: #fff;
+    padding: 0 6px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .badge .right {
+    background: #2f81f7;
+    color: #fff;
+    padding: 0 6px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .badge.license .right { background: #2f81f7; }
+  .badge.platform .right { background: #0078D4; }
+  .badge.cpp .right { background: #00599C; }
+  .badge.ui .right { background: #0078D4; }
+  .badge.media .right { background: #007808; }
+  .badge.commit .right { background: #2f81f7; }
+
+  h2 {
+    font-size: 1.25rem;
+    margin: 30px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--accent); }
+  p { margin: 10px 0; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code.inline {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--accent);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin: 12px 0;
+    color: var(--text);
+  }
+
+  blockquote {
+    margin: 16px 0;
+    padding: 10px 16px;
+    border-left: 4px solid var(--accent);
+    background: var(--panel);
+    border-radius: 0 6px 6px 0;
+    color: var(--text);
+  }
+  blockquote p { margin: 4px 0; }
+
+  ol, ul { margin: 10px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+
+  .notice {
+    border-left: 4px solid var(--red);
+    background: rgba(248, 81, 73, 0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 18px 0;
+  }
+  .ok {
+    border-left: 4px solid var(--green);
+    background: rgba(63, 185, 80, 0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 18px 0;
+  }
+
+  footer {
+    margin-top: 44px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>BetterWinLockScreen</h1>
+    <div class="theme-switch" role="group" aria-label="主题切换">
+      <button id="btn-dark" type="button" onclick="setTheme('dark')">🌙 黑色</button>
+      <button id="btn-light" type="button" onclick="setTheme('light')">☀️ 白色</button>
+    </div>
+  </header>
+
+  <!-- 徽章 -->
+  <div class="badges">
+    <a class="badge license" href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html" title="License: LGPL-2.1">
+      <span class="left">License</span><span class="right">LGPL-2.1</span>
+    </a>
+    <a class="badge platform" href="https://www.microsoft.com/windows" title="Platform: Windows">
+      <span class="left">Platform</span><span class="right">Windows</span>
+    </a>
+    <a class="badge cpp" href="https://isocpp.org/" title="C++">
+      <span class="left">Language</span><span class="right">C++</span>
+    </a>
+    <a class="badge ui" href="https://developer.microsoft.com/microsoft-edge/webview2/" title="UI: WebView2">
+      <span class="left">UI</span><span class="right">WebView2</span>
+    </a>
+    <a class="badge media" href="https://ffmpeg.org/" title="Media: FFmpeg">
+      <span class="left">Media</span><span class="right">FFmpeg</span>
+    </a>
+    <a class="badge commit" href="https://github.com/TengYve-Technology/BetterWinLockScreen/commits" title="Last Commit">
+      <span class="left">Last Commit</span><span class="right">GitHub</span>
+    </a>
+  </div>
+
+  <p>BetterWinLockScreen 是一个适用于 Windows 的自定义锁屏程序。它使用 WebView2 显示锁屏和设置界面，可设置背景图片或视频、锁屏密码、时间显示及界面文字。</p>
+
+  <div class="notice">
+    <p>本项目提供的是<strong>应用内锁屏</strong>，不是 Windows 系统登录界面的替代品。请勿将其作为保护敏感数据或替代 Windows 账户安全措施的唯一手段。</p>
+  </div>
+
+  <h2>功能</h2>
+  <ul>
+    <li>自定义锁屏背景图片；也可播放视频、GIF、APNG 和动态 WebP。</li>
+    <li>设置应用内解锁密码、欢迎文字、用户名标签、时间格式和字体。</li>
+    <li>提供中文和英文界面，以及背景图片裁切选项。</li>
+    <li>使用本地 WebView2 页面显示锁屏与配置界面。</li>
+  </ul>
+
+  <h2>使用方法</h2>
+  <ol>
+    <li>从本仓库获取项目文件，并保持发布包中的文件和目录结构不变。</li>
+    <li>运行 <code class="inline">config_tool.exe</code>，选择背景并设置所需选项，然后保存。</li>
+    <li>运行 <code class="inline">lock.exe</code> 启动锁屏。</li>
+  </ol>
+
+  <p>运行程序需要<a href="https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/?form=MA13LH&amp;cs=3397636917#download">安装 Microsoft Edge WebView2 Evergreen Runtime</a>。若要播放视频或动图，请确保 <code class="inline">ffmpeg.exe</code> 位于程序目录，或将 <code class="inline">ffmpeg</code> 的完整 zip 直接解压到自带的 <code class="inline">ffmpeg-2026-12-03-git-979c397ce7-full_build</code> 目录中，类似于 <code class="inline">ffmpeg-2026-12-03-git-979c397ce7-full_build\bin\ffmpeg.exe</code>，详细说明见该目录下的 <code class="inline">README.txt</code>。</p>
+
+  <h2>从源码编译</h2>
+  <p>本项目目前仅支持 Windows。提供的 <code class="inline">build.bat</code> 使用 MinGW-w64 的 <code class="inline">g++</code> 编译，编译器需支持 C++17。请先安装 MinGW-w64，并确保 <code class="inline">g++</code> 可从命令行调用，然后在项目目录运行：</p>
+  <pre>build.bat</pre>
+  <p>脚本会生成 <code class="inline">lock.exe</code> 和 <code class="inline">config_tool.exe</code>。编译需要 WebView2 头文件；运行需要 <code class="inline">WebView2Loader.dll</code> 和 Microsoft Edge WebView2 Evergreen Runtime。</p>
+  <p>手动编译同样需要在 Windows 环境下使用支持 C++17 的 MinGW-w64 <code class="inline">g++</code>。其他编译器尚未验证。</p>
+  <p>以 <code class="inline">g++</code> 为例，编译 <code class="inline">lock.exe</code> 的指令为 <code class="inline">g++ -o lock.exe lock.cpp -mwindows -DUNICODE -D_UNICODE -IWebView2\include -lcredui -lcomctl32 -ladvapi32 -lcrypt32 -lgdi32 -lshell32 -lshlwapi -lole32 -loleaut32 -luuid -O2 -std=c++17</code>。</p>
+
+  <h2>Linux 用户</h2>
+  <p>本项目不支持 Linux。Linux 用户可参考 <a href="https://github.com/betterlockscreen/betterlockscreen">betterlockscreen</a>。</p>
+
+  <h2>依赖</h2>
+  <ul>
+    <li><strong>Material Web：</strong><a href="https://github.com/material-components/material-web">material-components/material-web</a>，用于配置界面的 Material Design 组件。随附版本为 2.5.0，采用 Apache-2.0 许可证；其 Lit 依赖及 tslib 的许可证信息见 <a href="THIRD_PARTY_NOTICES.txt"><code class="inline">THIRD_PARTY_NOTICES.txt</code></a> 和 <code class="inline">vendor/licenses/</code>。</li>
+    <li><strong>Microsoft WebView2：</strong>本项目使用 WebView2 SDK 接口和 Microsoft 提供的 <code class="inline">WebView2Loader.dll</code>。相关许可与声明见 <code class="inline">WebView2/LICENSE.txt</code> 和 <code class="inline">WebView2/NOTICE.txt</code>。</li>
+    <li><strong>FFmpeg：</strong>随附的 Windows 构建由 <a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a> 提供，用于播放视频和动图；对应 FFmpeg 源码版本为 <a href="https://github.com/FFmpeg/FFmpeg/commit/979c397ce7">979c397</a>。该构建采用 GPLv3，重新分发时请遵守其条款，并保留随附的许可证、说明及对应源码。</li>
+    <li><strong>思源黑体（Source Han Sans SC）：</strong>字体由 Adobe 提供，采用 SIL Open Font License 1.1；许可文本见 <code class="inline">assets/fonts/OFL.txt</code>。</li>
+    <li><strong>Google Sans：</strong>项目文件中包含该字体，但当前文件未附带许可证。重新分发包含此字体的版本前，请先确认相关授权。</li>
+  </ul>
+
+  <div class="ok">
+    <p>感谢以上项目、工具和资源的作者及维护者喵呜！！更多第三方版权和许可信息请参阅 <a href="THIRD_PARTY_NOTICES.txt"><code class="inline">THIRD_PARTY_NOTICES.txt</code></a> 及各组件目录中的许可文件。</p>
+  </div>
+
+  <footer>
+    BetterWinLockScreen · README HTML 版 · Create by TengYve-Technology
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'bwls-theme';
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(THEME_KEY, theme);
+  document.getElementById('btn-dark').classList.toggle('active', theme === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', theme === 'light');
+}
+(function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'dark' || saved === 'light') setTheme(saved);
+  else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+</body>
+</html>
